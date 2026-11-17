@@ -121,6 +121,7 @@ export interface Swap {
   in: string;
   priority: Priority;
   proj: number;
+  rank?: number; // the player's place in the member's bench order, if chosen from it
 }
 
 export interface Plan {
@@ -143,6 +144,8 @@ interface PlanInput {
   window: { start: number; games: Game[] };
   proj: Map<string, number>;
   playerInfo: Record<string, Player>;
+  /** The member's ranked bench order (player IDs, most wanted first). */
+  benchOrder?: string[];
   /** The formation saved on Sleeper for this week ("D-M-F"), if any. */
   formation?: string;
   now?: number;
@@ -360,18 +363,28 @@ export function planWindow(i: PlanInput): Plan {
     return "C";
   };
 
-  const chosen: { out: string; in: string; priority: Priority; proj: number }[] = [];
+  // The member's ranked bench order: 1 = bring in first.
+  const rankOf = new Map((i.benchOrder ?? []).map((id, k) => [id, k + 1]));
+  const chosen: { out: string; in: string; priority: Priority; proj: number; rank?: number }[] = [];
   const unresolved: Plan["unresolved"] = [];
   for (const n of needs) {
     // Keepers are replaced by keepers; outfield players by any outfield position
     // that keeps the formation legal (the formation changes to match).
     const outfield = pos(n.out) !== "GK";
-    const best = [...bench]
+    const candidates = [...bench]
       .filter((id) => (outfield ? ["F", "M", "D"].includes(pos(id)) : pos(id) === "GK"))
       .map((id) => ({ id, pr: priorityOf(id), proj: i.proj.get(id) ?? 0 }))
-      .filter((c): c is { id: string; pr: Priority; proj: number } => c.pr !== null)
-      .sort((a, b) => a.pr.localeCompare(b.pr) || b.proj - a.proj)
-      .find((c) => valid(lineup.map((id) => (id === n.out ? c.id : id))));
+      .filter((c): c is { id: string; pr: Priority; proj: number } => c.pr !== null);
+    const fits = (c: { id: string }) => valid(lineup.map((id) => (id === n.out ? c.id : id)));
+    // The member's ranked bench order comes first, best rank first, but only players
+    // who'll actually play: starting in this kickoff window (A) or projected to
+    // score in a later game (B), and only if the formation rules still hold.
+    const ranked = candidates
+      .filter((c) => rankOf.has(c.id) && c.pr !== "C")
+      .sort((a, b) => rankOf.get(a.id)! - rankOf.get(b.id)!)
+      .find(fits);
+    // Otherwise the automatic choice: priority, then projection.
+    const best = ranked ?? [...candidates].sort((a, b) => a.pr.localeCompare(b.pr) || b.proj - a.proj).find(fits);
     if (!best) {
       unresolved.push({ slot: n.slot, out: n.out });
       continue;
@@ -379,7 +392,7 @@ export function planWindow(i: PlanInput): Plan {
     lineup = lineup.map((id) => (id === n.out ? best.id : id));
     bench.delete(best.id);
     bench.add(n.out);
-    chosen.push({ out: n.out, in: best.id, priority: best.pr, proj: best.proj });
+    chosen.push({ out: n.out, in: best.id, priority: best.pr, proj: best.proj, rank: ranked ? rankOf.get(ranked.id) : undefined });
   }
 
   // Sleeper accepts a lineup when every player is in a spot their position can

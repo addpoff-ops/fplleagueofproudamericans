@@ -40,10 +40,15 @@ async function saveFormation(token: string, leagueId: string, rosterId: number, 
   if (formationsOf(saved?.metadata ?? {})[String(week)] !== formation) throw new Error("Sleeper didn't confirm the new formation.");
 }
 
-function describe(plan: Plan, data: Data) {
-  const parts = plan.swaps.map(
-    (s) => `Benched ${name(data, s.out)} (not in the starting XI), started ${name(data, s.in)} (${PRIORITY_LABEL[s.priority]})`,
-  );
+function describe(plan: Plan, data: Data, benchOrder: string[] = []) {
+  const parts = plan.swaps.map((s) => {
+    const why = s.rank
+      ? `#${s.rank} in your bench order`
+      : benchOrder.length
+        ? `${PRIORITY_LABEL[s.priority]}; no one in your bench order was available`
+        : PRIORITY_LABEL[s.priority];
+    return `Benched ${name(data, s.out)} (not in the starting XI), started ${name(data, s.in)} (${why})`;
+  });
   if (plan.swaps.length && plan.formationAfter !== plan.formationBefore)
     parts.push(`Formation changed from ${plan.formationBefore} to ${plan.formationAfter}`);
   if (plan.repaired)
@@ -86,6 +91,7 @@ export async function runForSetter(
         proj: data.proj,
         playerInfo: data.players,
         formation,
+        benchOrder: setter.benchOrder,
       });
       const save = plan.swaps.length > 0 || plan.repaired;
 
@@ -94,7 +100,7 @@ export async function runForSetter(
         continue;
       }
       if (opts.dryRun) {
-        results.push({ windowStart: window.start, status: "preview", message: describe(plan, data), plan });
+        results.push({ windowStart: window.start, status: "preview", message: describe(plan, data, setter.benchOrder), plan });
         starters = plan.newStarters;
         formation = plan.formationAfter;
         continue;
@@ -169,7 +175,7 @@ export async function runForSetter(
       results.push({
         windowStart: window.start,
         status: save ? "changed" : "unresolved",
-        message: describe(plan, data),
+        message: describe(plan, data, setter.benchOrder),
         plan,
       });
     }

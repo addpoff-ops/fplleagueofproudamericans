@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { BenchOrder, type RosterPlayer } from "./BenchOrder";
 
 interface Run {
   id: string;
@@ -13,7 +14,14 @@ interface Run {
   createdAt: string;
 }
 interface Props {
-  setter: { displayName: string; teamName: string | null; enabled: boolean; tokenOk: boolean } | null;
+  setter: {
+    displayName: string;
+    teamName: string | null;
+    enabled: boolean;
+    tokenOk: boolean;
+    benchOrder: string[];
+    roster: RosterPlayer[];
+  } | null;
   runs: Run[];
   priorities: Record<string, string>;
   schedulerLastRun: string | null;
@@ -48,7 +56,8 @@ export default function LineupSetterClient({ setter, runs, priorities, scheduler
             <li>Every few minutes, the site checks whether Premier League team sheets are out for the next kickoff window.</li>
             <li>Any of your starters in that window who aren&apos;t in their club&apos;s starting XI gets benched.</li>
             <li>
-              Their replacement is the best eligible bench player, in this order:
+              Their replacement is the first player in your <b>bench order</b> (below, once connected) who&apos;ll
+              play and keeps a legal formation. If none can, it&apos;s the best eligible bench player, in this order:
               <ul className="mt-1 list-none space-y-0.5">
                 {Object.entries(priorities).map(([k, v]) => (
                   <li key={k}>
@@ -269,6 +278,8 @@ function Connected({ setter, runs }: { setter: NonNullable<Props["setter"]>; run
           </div>
         )}
       </div>
+
+      <BenchOrder roster={setter.roster} initialOrder={setter.benchOrder} apiUrl="/api/lineup-setter/bench-order" />
 
       <div className="card">
         <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3 dark:border-zinc-800">

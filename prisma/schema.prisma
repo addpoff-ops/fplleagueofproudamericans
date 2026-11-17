@@ -51,6 +51,8 @@ model LineupSetter {
   tokenEnc      String
   enabled       Boolean     @default(false)
   tokenOk       Boolean     @default(true)
+  /// Ranked bench order: player IDs to bring in first when a starter is benched.
+  benchOrder    String[]    @default([])
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   runs          LineupRun[]
