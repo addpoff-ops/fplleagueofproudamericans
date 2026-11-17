@@ -159,6 +159,9 @@ function PlayerRow({ r }: { r: Row }) {
   );
 }
 
+/** How many recent games of 60+ minutes the under/overperforming tables average. */
+const RECENT_GAMES = 6;
+
 interface FormRow {
   id: string;
   player: Player;
@@ -171,8 +174,8 @@ interface FormRow {
 
 /**
  * Owned players projected furthest above their recent form: this week's projection
- * divided by their average points over their last four games of 60+ minutes
- * (scored on the same stats as the projection). Players without four such games
+ * divided by their average points over their last RECENT_GAMES games of 60+ minutes
+ * (scored on the same stats as the projection). Players without that many such games
  * are left out.
  */
 async function formRows(
@@ -194,9 +197,9 @@ async function formRows(
     const player = players[id];
     const pos = player?.pos as Pos | undefined;
     if (!player || !pos || !COLS.includes(pos)) continue;
-    const games = stats.map((s) => s[id]).filter((l) => l && (l.min ?? 0) >= 60).slice(0, 4);
-    if (games.length < 4) continue;
-    const recent = games.reduce((sum, l) => sum + projectPoints(l, pos, scoring).points, 0) / 4;
+    const games = stats.map((s) => s[id]).filter((l) => l && (l.min ?? 0) >= 60).slice(0, RECENT_GAMES);
+    if (games.length < RECENT_GAMES) continue;
+    const recent = games.reduce((sum, l) => sum + projectPoints(l, pos, scoring).points, 0) / RECENT_GAMES;
     if (recent <= 0) continue;
     const projected = projectPoints(projStats[id], pos, scoring, PROJECTION_ADJUSTMENTS[id] ?? 1).points;
     if (projected <= 0) continue;
@@ -211,7 +214,7 @@ function FormTable({ title, rows }: { title: string; rows: FormRow[] }) {
     <section className="relative left-1/2 mt-6 w-[min(1372px,calc(100vw-2rem))] -translate-x-1/2 rounded-xl border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800/80 dark:bg-zinc-900/95">
       <h2 className="text-lg font-bold">{title}</h2>
       <p className="mb-3 text-xs text-zinc-500">
-        This week&apos;s projection divided by each player&apos;s average over their last four games with at least 60
+        This week&apos;s projection divided by each player&apos;s average over their last {RECENT_GAMES} games with at least 60
         minutes played.
       </p>
       <div className="overflow-x-auto">
@@ -223,7 +226,7 @@ function FormTable({ title, rows }: { title: string; rows: FormRow[] }) {
               <th className="py-1.5 pr-2 text-left font-semibold">Pos</th>
               <th className="hidden py-1.5 pr-2 text-left font-semibold sm:table-cell">Fantasy team</th>
               <th className="py-1.5 pr-2 text-right font-semibold">Projected</th>
-              <th className="py-1.5 pr-2 text-right font-semibold"><span className="sm:hidden">Avg</span><span className="hidden sm:inline">4-game avg</span></th>
+              <th className="py-1.5 pr-2 text-right font-semibold"><span className="sm:hidden">Avg</span><span className="hidden sm:inline">{RECENT_GAMES}-game avg</span></th>
               <th className="py-1.5 text-right font-semibold"><span className="sm:hidden">Mult</span><span className="hidden sm:inline">Multiplier</span></th>
             </tr>
           </thead>
