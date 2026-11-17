@@ -177,6 +177,7 @@ export default function SimulatorClient({ firstWeek, lastWeek, games, teams }: P
                 <tr>
                   <th className="th w-10">#</th>
                   <th className="th">Team</th>
+                  <th className="th text-center">Current</th>
                   <th className="th text-center">Avg final record</th>
                   <th className="th text-center">Avg finish</th>
                   <th className="th text-right">Top {TOP_N}</th>
@@ -190,6 +191,12 @@ export default function SimulatorClient({ firstWeek, lastWeek, games, teams }: P
                   <tr key={m.rosterId} className="border-b border-zinc-100 last:border-0 dark:border-zinc-800/60">
                     <td className="td font-semibold text-zinc-500">{i + 1}</td>
                     <td className="td font-medium">{name(m.rosterId)}</td>
+                    <td className="td text-center tabular-nums text-zinc-500">
+                      {(() => {
+                        const t = byId.get(m.rosterId);
+                        return t ? <>{t.wins}-{t.losses}-{t.ties}</> : "–";
+                      })()}
+                    </td>
                     <td className="td text-center tabular-nums">
                       {m.avgWins.toFixed(1)}-{m.avgLosses.toFixed(1)}
                     </td>
