@@ -43,7 +43,10 @@ rankings in the database are left alone.
 Members connect their Sleeper account on `/lineup-setter` and switch it **On**.
 About an hour before each kickoff window, when Premier League team sheets are
 published, the site benches any of their starters who aren't in their club's
-starting XI. Each is replaced by the best eligible bench player, in this order:
+starting XI. Each is replaced by the first player in the member's **bench order**
+(a ranked list they set on the page, stored as `LineupSetter.benchOrder`) who is
+on the bench, will play (A or B below) and keeps a legal formation. If none
+can, it's the best eligible bench player, in this order:
 A) starting in the same kickoff window, B) projected above 0 in a later game,
 C) any other available player (ties go to the higher projection). Players whose
 games have kicked off are never moved. A replacement can play a different
