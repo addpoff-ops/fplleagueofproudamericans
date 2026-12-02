@@ -109,7 +109,16 @@ export default async function PowerRankingsPage({ searchParams }: { searchParams
 
       {listCount === 0 ? (
         <div className="card p-8 text-center text-sm text-zinc-500">
-          No rankings list has been saved in the last {SITE_LIST_MAX_AGE_DAYS} days.
+          <p>
+            Site rankings only count lists saved in the last {SITE_LIST_MAX_AGE_DAYS} days, and none has been saved since
+            then. Save any list on Player Rankings to bring them back.
+          </p>
+          <a
+            href="/power-rankings?basis=points"
+            className="mt-4 inline-block rounded-md bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+          >
+            See Total Points rankings
+          </a>
         </div>
       ) : (
         <>
