@@ -1,17 +1,22 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 
 /**
- * Power Rankings' "Site rankings / Total Points" switch. The chosen button
- * lights up straight away and shows "Loading…" until the new view arrives.
+ * Power Rankings' "Site rankings / Total Points" switch. Each option is a
+ * plain link, so the browser loads that view fresh (in-page navigation could
+ * keep showing the other view's numbers and stall). The tapped option lights
+ * up straight away and shows "Loading…" until the new page arrives.
  */
 export default function BasisToggle({ basis, options }: { basis: string; options: { key: string; label: string; href: string }[] }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [target, setTarget] = useState(basis);
-  const active = pending ? target : basis;
+  const [target, setTarget] = useState<string | null>(null);
+  // Coming back with the browser's Back button can restore this page as it was left: clear "Loading…".
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => e.persisted && setTarget(null);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+  const active = target ?? basis;
 
   return (
     <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -23,10 +28,8 @@ export default function BasisToggle({ basis, options }: { basis: string; options
             aria-current={active === o.key ? "page" : undefined}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-              e.preventDefault();
-              if (o.key === active) return;
+              if (o.key === active) return e.preventDefault();
               setTarget(o.key);
-              startTransition(() => router.push(o.href, { scroll: false }));
             }}
             className={`rounded-md px-4 py-1.5 font-medium transition-colors ${
               active === o.key
@@ -38,7 +41,7 @@ export default function BasisToggle({ basis, options }: { basis: string; options
           </a>
         ))}
       </div>
-      {pending && (
+      {target && target !== basis && (
         <span role="status" className="inline-flex items-center gap-2 text-sm text-zinc-500">
           <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-600 dark:border-zinc-700 dark:border-t-zinc-300" />
           Loading…
