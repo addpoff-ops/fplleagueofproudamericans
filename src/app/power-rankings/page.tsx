@@ -1,6 +1,6 @@
 import { getLeagueData } from "@/lib/league";
 import { consensusValues, pointsValues, type ConsensusValue } from "@/lib/rankings";
-import Link from "next/link";
+import BasisToggle from "./BasisToggle";
 import { getPlayers } from "@/lib/sleeper";
 import { POSITION_LABEL, type Pos, type Tier } from "@/lib/value";
 import { Avatar, PageTitle } from "@/components/ui";
@@ -99,24 +99,13 @@ export default async function PowerRankingsPage({ searchParams }: { searchParams
       <PageTitle title="Power Rankings" />
 
       {/* Which values the rankings are based on */}
-      <div className="mb-4 inline-flex rounded-lg border border-zinc-200 bg-white p-1 text-sm dark:border-zinc-800 dark:bg-zinc-900">
-        {[
+      <BasisToggle
+        basis={basis}
+        options={[
           { key: "site", label: "Site rankings", href: "/power-rankings" },
           { key: "points", label: "Total Points", href: "/power-rankings?basis=points" },
-        ].map((o) => (
-          <Link
-            key={o.key}
-            href={o.href}
-            className={`rounded-md px-4 py-1.5 font-medium transition-colors ${
-              basis === o.key
-                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
-            }`}
-          >
-            {o.label}
-          </Link>
-        ))}
-      </div>
+        ]}
+      />
 
       {listCount === 0 ? (
         <div className="card p-8 text-center text-sm text-zinc-500">

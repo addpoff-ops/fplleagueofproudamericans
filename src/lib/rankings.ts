@@ -94,7 +94,21 @@ async function pointsOrder() {
   const league = await getLeague();
   const [pool, stats] = await Promise.all([playerPool(), getSeasonStats(league.season)]);
   const pts = new Map(pool.filter((p) => stats[p.id]).map((p) => [p.id, scorePoints(stats[p.id], league.scoring_settings)]));
-  return { order: pool.filter((p) => pts.has(p.id)).sort((a, b) => pts.get(b.id)! - pts.get(a.id)!), pts };
+  return { order: await byPoints(pool, pts), pts };
+}
+
+/**
+ * Best-first by season points. Players level on points are ordered by the
+ * official list (higher rank first, unranked last), then by name, so the
+ * order (and the tiers it hands out) is the same on every load.
+ */
+async function byPoints(players: Player[], pts: Map<string, number>) {
+  const official = (await getEntries({ isOfficial: true })) ?? [];
+  const officialAt = new Map(official.map((e) => [e.playerId, e.rank]));
+  const at = (id: string) => officialAt.get(id) ?? Infinity;
+  return players
+    .filter((p) => pts.has(p.id))
+    .sort((a, b) => pts.get(b.id)! - pts.get(a.id)! || at(a.id) - at(b.id) || a.name.localeCompare(b.name));
 }
 
 /** This season's total fantasy points under the league's scoring (highest first). */
