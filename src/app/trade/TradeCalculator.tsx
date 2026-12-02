@@ -129,8 +129,8 @@ export default function TradeCalculator({ sets, initialSlug, teams, pool, pastTr
               : `${v.label}: ${teamName(v.winner === "A" ? 0 : 1)} wins`}
           </div>
           <div className="text-xs text-zinc-500">
-            Uneven trades: the team sending fewer players gets a Waiver add ({WAIVER_ADD_VALUE}, the average Z-tier FWD,
-            MID and DEF value) for each player short, until both sides have the same number.
+            Uneven trades: the team sending fewer players gets a Waiver add (worth {WAIVER_ADD_VALUE}) for each player
+            short, until both sides have the same number.
           </div>
         </div>
         <div className="flex h-3 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">

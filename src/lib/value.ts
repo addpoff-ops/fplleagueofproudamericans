@@ -51,10 +51,9 @@ export function tierValue(pos: string | null | undefined, tier: string | null | 
 }
 
 /**
- * A "Waiver add": what a free roster spot is worth, the average Z-tier trade
- * value of a forward, midfielder and defender ((140 + 200 + 185) / 3 = 175).
+ * A "Waiver add": what a free roster spot is worth in the trade calculator.
  */
-export const WAIVER_ADD_VALUE = Math.round((TIER_VALUES.F.Z + TIER_VALUES.M.Z + TIER_VALUES.D.Z) / 3);
+export const WAIVER_ADD_VALUE = 225;
 
 export interface TradeSide {
   raw: number; // the players' values added up
