@@ -220,7 +220,7 @@ export default async function PowerRankingsPage({ searchParams }: { searchParams
                   </summary>
 
                   {/* Expanded: players by position */}
-                  <div className="grid gap-4 border-t border-zinc-100 px-3 pb-4 pt-3 sm:grid-cols-2 sm:px-4 lg:grid-cols-4 dark:border-zinc-800/80">
+                  <div className="grid gap-4 border-t border-zinc-100 px-3 pb-4 pt-3 sm:grid-cols-2 sm:px-4 xl:grid-cols-4 dark:border-zinc-800/80">
                     {COLS.map((p) => (
                       <div key={p}>
                         <div className="mb-2 flex items-center justify-between">
